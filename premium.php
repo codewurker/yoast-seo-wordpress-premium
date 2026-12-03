@@ -28,7 +28,7 @@ class WPSEO_Premium {
 	 *
 	 * @var string
 	 */
-	public const PLUGIN_VERSION_NAME = '28.9';
+	public const PLUGIN_VERSION_NAME = '29.0';
 
 	/**
 	 * Machine readable version for determining whether an upgrade is needed.

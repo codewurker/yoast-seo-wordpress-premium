@@ -36,7 +36,7 @@ class Metabox_Integration implements Integration_Interface {
 	 * @return void
 	 */
 	public function register_hooks() {
-		\add_filter( 'wpseo_metabox_entries_general', [ $this, 'add_words_for_linking_hidden_field' ] );
+		// For post type, fields are added via the add_extra_wpseo_meta_fields filter, which is hooked in the Register_Fields initializer.
 		\add_filter( 'update_post_metadata', [ $this, 'save_prominent_words_for_post' ], 10, 4 );
 
 		\add_filter( 'wpseo_taxonomy_content_fields', [ $this, 'add_words_for_linking_hidden_field' ] );
@@ -67,13 +67,13 @@ class Metabox_Integration implements Integration_Interface {
 	 * Saves the value of the _yoast_wpseo_words_for_linking hidden field to the prominent_words table, not postmeta.
 	 * Added to the 'update_post_metadata' filter.
 	 *
-	 * @param false|null $check      Whether to allow updating metadata for the given type.
-	 * @param int        $object_id  The post id.
-	 * @param string     $meta_key   The key of the metadata.
-	 * @param mixed      $meta_value The value of the metadata.
+	 * @param true|false|null $check      Whether to allow updating metadata for the given type.
+	 * @param int             $object_id  The post id.
+	 * @param string          $meta_key   The key of the metadata.
+	 * @param mixed           $meta_value The value of the metadata.
 	 *
-	 * @return false|null Non-null value if meta data should not be updated.
-	 *                    Null if the metadata should be updated as normal.
+	 * @return true|null True to short-circuit the update without saving to post_meta (success).
+	 *                   Null if the metadata should be updated as normal.
 	 */
 	public function save_prominent_words_for_post( $check, $object_id, $meta_key, $meta_value ) {
 		if ( $meta_key !== '_yoast_wpseo_words_for_linking' ) {
@@ -81,8 +81,10 @@ class Metabox_Integration implements Integration_Interface {
 		}
 
 		// If the save was triggered with an empty meta value, don't update the prominent words.
+		// Returning true (rather than null or false) short-circuits update_metadata without
+		// signalling a failure — no other caller of update_post_meta for this key reads the return value.
 		if ( empty( $meta_value ) ) {
-			return false;
+			return true;
 		}
 
 		// 1. Decode from stringified JSON.
@@ -90,8 +92,10 @@ class Metabox_Integration implements Integration_Interface {
 		// 2. Save prominent words using the existing functionality.
 		$this->save_action->link( 'post', $object_id, $words_for_linking );
 
-		// 3. Return non-null value so we don't save prominent words to the `post_meta` table.
-		return false;
+		// 3. Return true to short-circuit the normal post meta update without causing a REST API failure.
+		// Words are stored in the prominent_words table instead of post_meta. Returning false here would
+		// cause the block editor REST API to report a save failure.
+		return true;
 	}
 
 	/**

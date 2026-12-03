@@ -18,9 +18,7 @@ class WPSEO_Multi_Keyword implements WPSEO_WordPress_Integration {
 	 * @return void
 	 */
 	public function register_hooks() {
-		add_filter( 'wpseo_metabox_entries_general', [ $this, 'add_focus_keywords_input' ] );
-		add_filter( 'wpseo_metabox_entries_general', [ $this, 'add_keyword_synonyms_input' ] );
-
+		// For post type, fields are added via the add_extra_wpseo_meta_fields filter, which is hooked in the Register_Fields initializer.
 		add_filter( 'wpseo_taxonomy_content_fields', [ $this, 'add_focus_keywords_taxonomy_input' ] );
 		add_filter( 'wpseo_taxonomy_content_fields', [ $this, 'add_keyword_synonyms_taxonomy_input' ] );
 		add_filter( 'wpseo_add_extra_taxmeta_term_defaults', [ $this, 'register_taxonomy_metafields' ] );
@@ -29,36 +27,30 @@ class WPSEO_Multi_Keyword implements WPSEO_WordPress_Integration {
 	/**
 	 * Add field in which we can save multiple keywords.
 	 *
+	 * @deprecated 29.0
+	 * @codeCoverageIgnore
+	 *
 	 * @param array $field_defs The current fields definitions.
 	 *
 	 * @return array Field definitions with our added field.
 	 */
 	public function add_focus_keywords_input( $field_defs ) {
-		if ( is_array( $field_defs ) ) {
-			$field_defs['focuskeywords'] = [
-				'type'  => 'hidden',
-				'title' => 'focuskeywords',
-			];
-		}
-
+		_deprecated_function( __METHOD__, 'Yoast SEO 29.0' );
 		return $field_defs;
 	}
 
 	/**
 	 * Add field in which we can save multiple keyword synonyms.
 	 *
+	 * @deprecated 29.0
+	 * @codeCoverageIgnore
+	 *
 	 * @param array $field_defs The current fields definitions.
 	 *
 	 * @return array Field definitions with our added field.
 	 */
 	public function add_keyword_synonyms_input( $field_defs ) {
-		if ( is_array( $field_defs ) ) {
-			$field_defs['keywordsynonyms'] = [
-				'type'  => 'hidden',
-				'title' => 'keywordsynonyms',
-			];
-		}
-
+		_deprecated_function( __METHOD__, 'Yoast SEO 29.0' );
 		return $field_defs;
 	}
 

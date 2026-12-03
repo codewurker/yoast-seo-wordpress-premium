@@ -93,10 +93,13 @@ class Cached_Container extends Container
             'Yoast\\WP\\SEO\\Premium\\AI\\Summarize\\User_Interface\\AI_Summarize_Integration' => 'getAISummarizeIntegrationService',
             'Yoast\\WP\\SEO\\Premium\\AI\\Summarize\\User_Interface\\AI_Summarize_Route' => 'getAISummarizeRouteService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\Application\\Bot_Blocking_Manager' => 'getBotBlockingManagerService',
+            'Yoast\\WP\\SEO\\Premium\\Abilities\\Application\\Redirects_Collector' => 'getRedirectsCollectorService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\Blockable_Bot_Map' => 'getBlockableBotMapService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\Date_Field_Validator' => 'getDateFieldValidatorService',
+            'Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\Redirects_Provider' => 'getRedirectsProviderService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\User_Schema_Repository' => 'getUserSchemaRepositoryService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Get_Blocked_Bots_Ability' => 'getGetBlockedBotsAbilityService',
+            'Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Get_Redirects_Ability' => 'getGetRedirectsAbilityService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Update_Blocked_Bots_Ability' => 'getUpdateBlockedBotsAbilityService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities_Integration' => 'getAbilitiesIntegrationService',
             'Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Author_Fields_Integration' => 'getAuthorFieldsIntegrationService',
@@ -130,6 +133,7 @@ class Cached_Container extends Container
             'Yoast\\WP\\SEO\\Premium\\Initializers\\Introductions_Initializer' => 'getIntroductionsInitializerService',
             'Yoast\\WP\\SEO\\Premium\\Initializers\\Plugin' => 'getPluginService',
             'Yoast\\WP\\SEO\\Premium\\Initializers\\Redirect_Handler' => 'getRedirectHandlerService',
+            'Yoast\\WP\\SEO\\Premium\\Initializers\\Register_Fields' => 'getRegisterFieldsService',
             'Yoast\\WP\\SEO\\Premium\\Initializers\\Woocommerce' => 'getWoocommerceService',
             'Yoast\\WP\\SEO\\Premium\\Initializers\\Wp_Cli_Initializer' => 'getWpCliInitializerService',
             'Yoast\\WP\\SEO\\Premium\\Integrations\\Admin\\Ai_Optimize_Fallback_Integration' => 'getAiOptimizeFallbackIntegrationService',
@@ -766,6 +770,7 @@ class Cached_Container extends Container
         $instance->register_initializer('Yoast\\WP\\SEO\\Premium\\Initializers\\Introductions_Initializer');
         $instance->register_initializer('Yoast\\WP\\SEO\\Premium\\Initializers\\Plugin');
         $instance->register_initializer('Yoast\\WP\\SEO\\Premium\\Initializers\\Redirect_Handler');
+        $instance->register_initializer('Yoast\\WP\\SEO\\Premium\\Initializers\\Register_Fields');
         $instance->register_initializer('Yoast\\WP\\SEO\\Premium\\Initializers\\Woocommerce');
         $instance->register_initializer('Yoast\\WP\\SEO\\Premium\\Initializers\\Wp_Cli_Initializer');
         $instance->register_integration('Yoast\\WP\\SEO\\Premium\\Integrations\\Admin\\Ai_Optimize_Fallback_Integration');
@@ -1025,6 +1030,16 @@ class Cached_Container extends Container
     }
 
     /**
+     * Gets the public 'Yoast\WP\SEO\Premium\Abilities\Application\Redirects_Collector' shared autowired service.
+     *
+     * @return \Yoast\WP\SEO\Premium\Abilities\Application\Redirects_Collector
+     */
+    protected function getRedirectsCollectorService()
+    {
+        return $this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\Application\\Redirects_Collector'] = new \Yoast\WP\SEO\Premium\Abilities\Application\Redirects_Collector(($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\Redirects_Provider'] ?? $this->getRedirectsProviderService()));
+    }
+
+    /**
      * Gets the public 'Yoast\WP\SEO\Premium\Abilities\Infrastructure\Blockable_Bot_Map' shared autowired service.
      *
      * @return \Yoast\WP\SEO\Premium\Abilities\Infrastructure\Blockable_Bot_Map
@@ -1042,6 +1057,16 @@ class Cached_Container extends Container
     protected function getDateFieldValidatorService()
     {
         return $this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\Date_Field_Validator'] = new \Yoast\WP\SEO\Premium\Abilities\Infrastructure\Date_Field_Validator();
+    }
+
+    /**
+     * Gets the public 'Yoast\WP\SEO\Premium\Abilities\Infrastructure\Redirects_Provider' shared autowired service.
+     *
+     * @return \Yoast\WP\SEO\Premium\Abilities\Infrastructure\Redirects_Provider
+     */
+    protected function getRedirectsProviderService()
+    {
+        return $this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\Redirects_Provider'] = new \Yoast\WP\SEO\Premium\Abilities\Infrastructure\Redirects_Provider(($this->services['Yoast\\WP\\SEO\\Helpers\\Options_Helper'] ?? $this->getOptionsHelperService()));
     }
 
     /**
@@ -1065,6 +1090,16 @@ class Cached_Container extends Container
     }
 
     /**
+     * Gets the public 'Yoast\WP\SEO\Premium\Abilities\User_Interface\Abilities\Get_Redirects_Ability' shared autowired service.
+     *
+     * @return \Yoast\WP\SEO\Premium\Abilities\User_Interface\Abilities\Get_Redirects_Ability
+     */
+    protected function getGetRedirectsAbilityService()
+    {
+        return $this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Get_Redirects_Ability'] = new \Yoast\WP\SEO\Premium\Abilities\User_Interface\Abilities\Get_Redirects_Ability(($this->services['Yoast\\WP\\SEO\\Helpers\\Capability_Helper'] ?? $this->getCapabilityHelperService()), ($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\Application\\Redirects_Collector'] ?? $this->getRedirectsCollectorService()), ($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\Infrastructure\\Redirects_Provider'] ?? $this->getRedirectsProviderService()));
+    }
+
+    /**
      * Gets the public 'Yoast\WP\SEO\Premium\Abilities\User_Interface\Abilities\Update_Blocked_Bots_Ability' shared autowired service.
      *
      * @return \Yoast\WP\SEO\Premium\Abilities\User_Interface\Abilities\Update_Blocked_Bots_Ability
@@ -1081,7 +1116,7 @@ class Cached_Container extends Container
      */
     protected function getAbilitiesIntegrationService()
     {
-        return $this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities_Integration'] = new \Yoast\WP\SEO\Premium\Abilities\User_Interface\Abilities_Integration(($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Get_Blocked_Bots_Ability'] ?? $this->getGetBlockedBotsAbilityService()), ($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Update_Blocked_Bots_Ability'] ?? $this->getUpdateBlockedBotsAbilityService()));
+        return $this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities_Integration'] = new \Yoast\WP\SEO\Premium\Abilities\User_Interface\Abilities_Integration(($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Get_Blocked_Bots_Ability'] ?? $this->getGetBlockedBotsAbilityService()), ($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Get_Redirects_Ability'] ?? $this->getGetRedirectsAbilityService()), ($this->services['Yoast\\WP\\SEO\\Premium\\Abilities\\User_Interface\\Abilities\\Update_Blocked_Bots_Ability'] ?? $this->getUpdateBlockedBotsAbilityService()));
     }
 
     /**
@@ -1392,6 +1427,16 @@ class Cached_Container extends Container
     protected function getRedirectHandlerService()
     {
         return $this->services['Yoast\\WP\\SEO\\Premium\\Initializers\\Redirect_Handler'] = new \Yoast\WP\SEO\Premium\Initializers\Redirect_Handler();
+    }
+
+    /**
+     * Gets the public 'Yoast\WP\SEO\Premium\Initializers\Register_Fields' shared autowired service.
+     *
+     * @return \Yoast\WP\SEO\Premium\Initializers\Register_Fields
+     */
+    protected function getRegisterFieldsService()
+    {
+        return $this->services['Yoast\\WP\\SEO\\Premium\\Initializers\\Register_Fields'] = new \Yoast\WP\SEO\Premium\Initializers\Register_Fields();
     }
 
     /**

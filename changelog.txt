@@ -1,10 +1,11 @@
 *** Yoast SEO premium Changelog ***
 
 
-2026-11-18 - version 28.9
-* add -  Introduces a new Yoast Ability to allow agents to block unwanted bots via dynamic robots.txt rules.
-* add -  Enhances the Yoast abilities about archives, special pages and non-static homepages with social settings.
-* add -  Enhances the Yoast ability that updates author Schema with Premium fields.
-* fix -  Fixes a bug where AI Optimize would show an error when the post contained headings without content.
-* update -  Bumps the minimum required version of Yoast SEO to 28.9.
+2026-12-02 - version 29.0
+* add -  Makes related keyphrases, synonyms, and words-for-linking fields compatible with the `wpseo_disable_metabox_in_block_editor` filter by persisting them via the REST API instead of metabox hidden fields when the filter is active.
+* add -  Introduces a Yoast ability that lets agents retrieve information about existing Yoast SEO redirections.
+* fix -  Fixes a bug where AI Optimize would not work in the Classic Editor when the WordPress heartbeat was disabled.
+* update -  Sets the _WordPress tested up to_ version to 7.2.
+* update -  Removes the legacy tooltip classes from the highlight and edit buttons in the related keyphrase analysis.
+* update -  Bumps the minimum required version of Yoast SEO to 29.0.
 
