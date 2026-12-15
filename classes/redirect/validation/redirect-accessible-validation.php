@@ -23,7 +23,7 @@ class WPSEO_Redirect_Accessible_Validation extends WPSEO_Redirect_Abstract_Valid
 		// Do the request.
 		$target      = $this->parse_target( $redirect->get_target() );
 		$decoded_url = rawurldecode( $target );
-		$response    = $this->remote_head( $decoded_url, [ 'sslverify' => false ] );
+		$response    = $this->remote_head( $decoded_url, $this->get_request_options( $decoded_url ) );
 
 		if ( is_wp_error( $response ) ) {
 			$error = __( 'The URL you entered could not be resolved.', 'wordpress-seo-premium' );
@@ -76,6 +76,25 @@ class WPSEO_Redirect_Accessible_Validation extends WPSEO_Redirect_Abstract_Valid
 	}
 
 	/**
+	 * Retrieves the options for the request to the passed URL.
+	 *
+	 * @param string $url The URL the request is sent to.
+	 *
+	 * @return array<string, bool> The options to send along with the request.
+	 */
+	protected function get_request_options( $url ) {
+		$url_host  = wp_parse_url( $url, PHP_URL_HOST );
+		$home_host = wp_parse_url( $this->get_home_url(), PHP_URL_HOST );
+
+		if ( ! is_string( $url_host ) || ! is_string( $home_host ) || strtolower( $url_host ) !== strtolower( $home_host ) ) {
+			return [];
+		}
+
+		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals -- Using WP native filter.
+		return [ 'sslverify' => apply_filters( 'https_local_ssl_verify', false, $url ) ];
+	}
+
+	/**
 	 * Sends a HEAD request to the passed remote URL.
 	 *
 	 * @param string $url     The URL to send the request to.
@@ -84,7 +103,7 @@ class WPSEO_Redirect_Accessible_Validation extends WPSEO_Redirect_Abstract_Valid
 	 * @return array|WP_Error The response or WP_Error if something goes wrong.
 	 */
 	protected function remote_head( $url, $options = [] ) {
-		return wp_remote_head( $url, $options );
+		return wp_safe_remote_head( $url, $options );
 	}
 
 	/**
